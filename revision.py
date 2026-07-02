@@ -111,6 +111,10 @@ class RentCalculatorApp:
         prorata_nouveau = nouveau_loyer_arrondi / jours_total * jours_restants
         total_mois = prorata_ancien + prorata_nouveau
 
+        prorata_ancien_arrondi = round(prorata_ancien, 2)
+        prorata_nouveau_arrondi = round(prorata_nouveau, 2)
+        total_mois_selon_arrondi = prorata_ancien_arrondi + prorata_nouveau_arrondi
+
         variation_arrondie = round(variation_pct, 2)
         loyer_arrondi_pct = loyer_actuel * (1 + variation_arrondie / 100)
 
@@ -134,6 +138,9 @@ class RentCalculatorApp:
                       f"x {format_number(jours_restants)} j = {format_number(prorata_nouveau)} €")
         lines.append(f"Total à payer ce mois-ci           : {format_number(total_mois)} € "
                       f"(arrondi : {format_number(round(total_mois, 2), 2)} €)")
+        lines.append(f"Total à payer ce mois-ci selon arrondi : {format_number(prorata_ancien_arrondi, 2)} € "
+                      f"+ {format_number(prorata_nouveau_arrondi, 2)} € "
+                      f"= {format_number(total_mois_selon_arrondi, 2)} €")
         lines.append("")
         lines.append("── Loyer si variation IRL arrondie à 2 décimales ──")
         lines.append(f"Variation arrondie : {format_number(variation_arrondie, 2)} %")
