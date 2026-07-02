@@ -104,10 +104,11 @@ class RentCalculatorApp:
         # --- Calculs ---
         variation_pct = (irl_nouveau - irl_ancien) / irl_ancien * 100
         nouveau_loyer = loyer_actuel * irl_nouveau / irl_ancien
+        nouveau_loyer_arrondi = round(nouveau_loyer, 2)
 
         jours_ancien = jours_total - jours_restants
         prorata_ancien = loyer_actuel / jours_total * jours_ancien
-        prorata_nouveau = nouveau_loyer / jours_total * jours_restants
+        prorata_nouveau = nouveau_loyer_arrondi / jours_total * jours_restants
         total_mois = prorata_ancien + prorata_nouveau
 
         variation_arrondie = round(variation_pct, 2)
@@ -119,7 +120,8 @@ class RentCalculatorApp:
         lines.append(f"Variation IRL : {format_number(variation_pct, 4)} %")
         lines.append(f"  -> ({format_number(irl_nouveau)} - {format_number(irl_ancien)}) "
                       f"/ {format_number(irl_ancien)} x 100 = {format_number(variation_pct, 4)} %")
-        lines.append(f"Nouveau loyer (sans arrondi) : {format_number(nouveau_loyer)} €")
+        lines.append(f"Nouveau loyer (sans arrondi) : {format_number(nouveau_loyer)} € "
+                      f"(arrondi : {format_number(nouveau_loyer_arrondi, 2)} €)")
         lines.append(f"  -> {format_number(loyer_actuel)} € x {format_number(irl_nouveau)} "
                       f"/ {format_number(irl_ancien)} = {format_number(nouveau_loyer)} €")
         lines.append("")
@@ -128,13 +130,15 @@ class RentCalculatorApp:
         lines.append(f"  -> {format_number(loyer_actuel)} € / {format_number(jours_total)} j "
                       f"x {format_number(jours_ancien)} j = {format_number(prorata_ancien)} €")
         lines.append(f"Jours au nouveau loyer : {format_number(jours_restants)} j")
-        lines.append(f"  -> {format_number(nouveau_loyer)} € / {format_number(jours_total)} j "
+        lines.append(f"  -> {format_number(nouveau_loyer_arrondi, 2)} € / {format_number(jours_total)} j "
                       f"x {format_number(jours_restants)} j = {format_number(prorata_nouveau)} €")
-        lines.append(f"Total à payer ce mois-ci           : {format_number(total_mois)} €")
+        lines.append(f"Total à payer ce mois-ci           : {format_number(total_mois)} € "
+                      f"(arrondi : {format_number(round(total_mois, 2), 2)} €)")
         lines.append("")
         lines.append("── Loyer si variation IRL arrondie à 2 décimales ──")
         lines.append(f"Variation arrondie : {format_number(variation_arrondie, 2)} %")
-        lines.append(f"Loyer correspondant : {format_number(loyer_arrondi_pct)} €")
+        lines.append(f"Loyer correspondant : {format_number(loyer_arrondi_pct)} € "
+                      f"(arrondi : {format_number(round(loyer_arrondi_pct, 2), 2)} €)")
         lines.append(f"  -> {format_number(loyer_actuel)} € x (1 + {format_number(variation_arrondie, 2)} "
                       f"/ 100) = {format_number(loyer_arrondi_pct)} €")
 
