@@ -2,6 +2,8 @@
 """
 Calculateur de révision de loyer (IRL)
 ---------------------------------------
+Version : calcul_irl@python.v1.0.0
+
 Outil simple en Tkinter (bibliothèque standard, aucune dépendance externe)
 pour calculer la révision annuelle de loyer selon l'indice IRL, et le
 détail du loyer à payer pour un mois "à cheval" entre l'ancien et le
