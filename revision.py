@@ -24,16 +24,30 @@ du mois" permettent de déduire les jours restants à l'ancien loyer
 
 import tkinter as tk
 from tkinter import ttk, messagebox
+from decimal import Decimal, ROUND_HALF_UP, getcontext, InvalidOperation
+
+# Précision de calcul suffisante pour enchaîner divisions/multiplications
+# sans perte, tout en travaillant en base 10 (contrairement au float).
+getcontext().prec = 50
+
+
+def round_decimal(value, decimals):
+    """Arrondit un Decimal à N décimales, arrondi classique
+    (0.5 s'arrondit toujours vers le haut, pas d'arrondi bancaire)."""
+    quantum = Decimal(1).scaleb(-decimals)
+    return value.quantize(quantum, rounding=ROUND_HALF_UP)
 
 
 def format_number(value, decimals=None):
-    """Formate un nombre. Si decimals est None, affiche la valeur brute
-    (précision flottante complète, sans arrondi artificiel)."""
+    """Formate un Decimal. Si decimals est None, affiche la valeur brute
+    (précision complète, sans arrondi artificiel). Sinon, arrondit à N
+    décimales (arrondi classique) et affiche exactement N décimales."""
     if decimals is None:
-        # Affiche jusqu'à 10 décimales en supprimant les zéros inutiles
-        s = f"{value:.10f}".rstrip("0").rstrip(".")
+        s = format(round_decimal(value, 10), "f")
+        if "." in s:
+            s = s.rstrip("0").rstrip(".")
         return s if s not in ("", "-") else "0"
-    return f"{value:.{decimals}f}"
+    return str(round_decimal(value, decimals))
 
 
 class RentCalculatorApp:
@@ -73,22 +87,22 @@ class RentCalculatorApp:
                                     wrap="word", font=("Consolas", 10))
         self.result_text.grid(row=0, column=0)
 
-    def get_float(self, key, label):
+    def get_decimal(self, key, label):
         raw = self.fields[key].get().strip().replace(",", ".")
         if raw == "":
             raise ValueError(f"Le champ « {label} » est vide.")
         try:
-            return float(raw)
-        except ValueError:
+            return Decimal(raw)
+        except InvalidOperation:
             raise ValueError(f"Le champ « {label} » doit être un nombre valide.")
 
     def calculate(self):
         try:
-            loyer_actuel = self.get_float("loyer_actuel", "Loyer actuel")
-            irl_nouveau = self.get_float("irl_nouveau", "Indice IRL nouveau")
-            irl_ancien = self.get_float("irl_ancien", "Indice IRL ancien")
-            jours_total = self.get_float("jours_total", "Jours total du mois")
-            jours_restants = self.get_float("jours_restants", "Jours restants")
+            loyer_actuel = self.get_decimal("loyer_actuel", "Loyer actuel")
+            irl_nouveau = self.get_decimal("irl_nouveau", "Indice IRL nouveau")
+            irl_ancien = self.get_decimal("irl_ancien", "Indice IRL ancien")
+            jours_total = self.get_decimal("jours_total", "Jours total du mois")
+            jours_restants = self.get_decimal("jours_restants", "Jours restants")
 
             if irl_ancien == 0:
                 raise ValueError("L'indice IRL ancien ne peut pas être égal à 0.")
@@ -101,22 +115,25 @@ class RentCalculatorApp:
             messagebox.showerror("Erreur de saisie", str(e))
             return
 
-        # --- Calculs ---
-        variation_pct = (irl_nouveau - irl_ancien) / irl_ancien * 100
+        # --- Calculs (en Decimal, arithmétique exacte en base 10) ---
+        cent = Decimal(100)
+        un = Decimal(1)
+
+        variation_pct = (irl_nouveau - irl_ancien) / irl_ancien * cent
         nouveau_loyer = loyer_actuel * irl_nouveau / irl_ancien
-        nouveau_loyer_arrondi = round(nouveau_loyer, 2)
+        nouveau_loyer_arrondi = round_decimal(nouveau_loyer, 2)
 
         jours_ancien = jours_total - jours_restants
         prorata_ancien = loyer_actuel / jours_total * jours_ancien
         prorata_nouveau = nouveau_loyer_arrondi / jours_total * jours_restants
         total_mois = prorata_ancien + prorata_nouveau
 
-        prorata_ancien_arrondi = round(prorata_ancien, 2)
-        prorata_nouveau_arrondi = round(prorata_nouveau, 2)
+        prorata_ancien_arrondi = round_decimal(prorata_ancien, 2)
+        prorata_nouveau_arrondi = round_decimal(prorata_nouveau, 2)
         total_mois_selon_arrondi = prorata_ancien_arrondi + prorata_nouveau_arrondi
 
-        variation_arrondie = round(variation_pct, 2)
-        loyer_arrondi_pct = loyer_actuel * (1 + variation_arrondie / 100)
+        variation_arrondie = round_decimal(variation_pct, 2)
+        loyer_arrondi_pct = loyer_actuel * (un + variation_arrondie / cent)
 
         # --- Affichage ---
         lines = []
@@ -137,7 +154,7 @@ class RentCalculatorApp:
         lines.append(f"  -> {format_number(nouveau_loyer_arrondi, 2)} € / {format_number(jours_total)} j "
                       f"x {format_number(jours_restants)} j = {format_number(prorata_nouveau)} €")
         lines.append(f"Total à payer ce mois-ci           : {format_number(total_mois)} € "
-                      f"(arrondi : {format_number(round(total_mois, 2), 2)} €)")
+                      f"(arrondi : {format_number(round_decimal(total_mois, 2), 2)} €)")
         lines.append(f"Total à payer ce mois-ci selon arrondi : {format_number(prorata_ancien_arrondi, 2)} € "
                       f"+ {format_number(prorata_nouveau_arrondi, 2)} € "
                       f"= {format_number(total_mois_selon_arrondi, 2)} €")
@@ -145,7 +162,7 @@ class RentCalculatorApp:
         lines.append("── Loyer si variation IRL arrondie à 2 décimales ──")
         lines.append(f"Variation arrondie : {format_number(variation_arrondie, 2)} %")
         lines.append(f"Loyer correspondant : {format_number(loyer_arrondi_pct)} € "
-                      f"(arrondi : {format_number(round(loyer_arrondi_pct, 2), 2)} €)")
+                      f"(arrondi : {format_number(round_decimal(loyer_arrondi_pct, 2), 2)} €)")
         lines.append(f"  -> {format_number(loyer_actuel)} € x (1 + {format_number(variation_arrondie, 2)} "
                       f"/ 100) = {format_number(loyer_arrondi_pct)} €")
 
