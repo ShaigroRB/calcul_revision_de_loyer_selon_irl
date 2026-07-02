@@ -69,7 +69,7 @@ class RentCalculatorApp:
         result_frame = ttk.LabelFrame(root, text="Résultats", padding=12)
         result_frame.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
 
-        self.result_text = tk.Text(result_frame, width=62, height=14, state="disabled",
+        self.result_text = tk.Text(result_frame, width=80, height=22, state="disabled",
                                     wrap="word", font=("Consolas", 10))
         self.result_text.grid(row=0, column=0)
 
@@ -116,8 +116,12 @@ class RentCalculatorApp:
         # --- Affichage ---
         lines = []
         lines.append("── Révision annuelle du loyer ──")
-        lines.append(f"Nouveau loyer (sans arrondi)      : {format_number(nouveau_loyer)} €")
-        lines.append(f"Variation IRL                     : {format_number(variation_pct, 4)} %")
+        lines.append(f"Variation IRL : {format_number(variation_pct, 4)} %")
+        lines.append(f"  -> ({format_number(irl_nouveau)} - {format_number(irl_ancien)}) "
+                      f"/ {format_number(irl_ancien)} x 100 = {format_number(variation_pct, 4)} %")
+        lines.append(f"Nouveau loyer (sans arrondi) : {format_number(nouveau_loyer)} €")
+        lines.append(f"  -> {format_number(loyer_actuel)} € x {format_number(irl_nouveau)} "
+                      f"/ {format_number(irl_ancien)} = {format_number(nouveau_loyer)} €")
         lines.append("")
         lines.append("── Détail du loyer du mois en cours ──")
         lines.append(f"Jours à l'ancien loyer : {format_number(jours_ancien)} j")
@@ -129,8 +133,10 @@ class RentCalculatorApp:
         lines.append(f"Total à payer ce mois-ci           : {format_number(total_mois)} €")
         lines.append("")
         lines.append("── Loyer si variation IRL arrondie à 2 décimales ──")
-        lines.append(f"Variation arrondie                : {format_number(variation_arrondie, 2)} %")
-        lines.append(f"Loyer correspondant                : {format_number(loyer_arrondi_pct)} €")
+        lines.append(f"Variation arrondie : {format_number(variation_arrondie, 2)} %")
+        lines.append(f"Loyer correspondant : {format_number(loyer_arrondi_pct)} €")
+        lines.append(f"  -> {format_number(loyer_actuel)} € x (1 + {format_number(variation_arrondie, 2)} "
+                      f"/ 100) = {format_number(loyer_arrondi_pct)} €")
 
         self.result_text.configure(state="normal")
         self.result_text.delete("1.0", tk.END)
