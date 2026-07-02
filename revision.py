@@ -24,6 +24,8 @@ du mois" permettent de déduire les jours restants à l'ancien loyer
 
 import tkinter as tk
 from tkinter import ttk, messagebox
+from tkinter import font as tkfont
+import webbrowser
 from decimal import Decimal, ROUND_HALF_UP, getcontext, InvalidOperation
 
 # Précision de calcul suffisante pour enchaîner divisions/multiplications
@@ -58,8 +60,8 @@ class RentCalculatorApp:
 
         pad = {"padx": 8, "pady": 4}
 
-        entry_frame = ttk.Frame(root, padding=12)
-        entry_frame.grid(row=0, column=0, sticky="nsew")
+        entry_frame = ttk.LabelFrame(root, text="Calcul", padding=12)
+        entry_frame.grid(row=0, column=0, sticky="nsew", padx=12, pady=(12, 0))
 
         self.fields = {}
         labels_and_keys = [
@@ -70,18 +72,41 @@ class RentCalculatorApp:
             ("Jours restants dans le mois (au nouveau loyer)", "jours_restants"),
         ]
 
-        for i, (label_text, key) in enumerate(labels_and_keys):
+        row = 0
+        for label_text, key in labels_and_keys:
             lbl = ttk.Label(entry_frame, text=label_text)
-            lbl.grid(row=i, column=0, sticky="w", **pad)
+            lbl.grid(row=row, column=0, sticky="w", **pad)
             entry = ttk.Entry(entry_frame, width=20)
-            entry.grid(row=i, column=1, **pad)
+            entry.grid(row=row, column=1, **pad)
             self.fields[key] = entry
+            row += 1
 
         calc_btn = ttk.Button(entry_frame, text="Calculer", command=self.calculate)
-        calc_btn.grid(row=len(labels_and_keys), column=0, columnspan=2, pady=10)
+        calc_btn.grid(row=row, column=0, columnspan=2, pady=10)
+
+        # --- Section "Aide & liens" ---
+        # Liste centralisée : ajoutez ici d'autres liens/astuces utiles au besoin.
+        help_links = [
+            ("Indices IRL (INSEE)", "https://www.insee.fr/fr/statistiques/serie/001515333"),
+        ]
+
+        help_frame = ttk.LabelFrame(root, text="Aide & liens", padding=(12, 6))
+        help_frame.grid(row=1, column=0, sticky="nsew", padx=12, pady=(12, 0))
+
+        link_font = tkfont.Font(root, size=9, underline=True)
+        for i, (label_text, url) in enumerate(help_links):
+            link_label = ttk.Label(
+                help_frame,
+                text=f"{label_text} ↗",
+                foreground="#4a6fa5",
+                cursor="hand2",
+                font=link_font,
+            )
+            link_label.grid(row=0, column=i, sticky="w", padx=(0, 16))
+            link_label.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
 
         result_frame = ttk.LabelFrame(root, text="Résultats", padding=12)
-        result_frame.grid(row=1, column=0, sticky="nsew", padx=12, pady=(0, 12))
+        result_frame.grid(row=2, column=0, sticky="nsew", padx=12, pady=12)
 
         self.result_text = tk.Text(result_frame, width=80, height=22, state="disabled",
                                     wrap="word", font=("Consolas", 10))
