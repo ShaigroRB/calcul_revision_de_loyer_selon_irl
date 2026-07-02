@@ -2,7 +2,7 @@
 """
 Calculateur de révision de loyer (IRL)
 ---------------------------------------
-Version : calcul_irl@python.v1.0.0
+Version : calcul_irl@python.v1.1.0
 
 Outil simple en Tkinter (bibliothèque standard, aucune dépendance externe)
 pour calculer la révision annuelle de loyer selon l'indice IRL, et le
@@ -90,6 +90,7 @@ class RentCalculatorApp:
         # Liste centralisée : ajoutez ici d'autres liens/astuces utiles au besoin.
         help_links = [
             ("Indices IRL (INSEE)", "https://www.insee.fr/fr/statistiques/serie/001515333"),
+            ("Qu'est-ce que l'IRL ? (Service Public)", "https://www.service-public.gouv.fr/particuliers/vosdroits/F13723"),
         ]
 
         help_frame = ttk.LabelFrame(root, text="Aide & liens", padding=(12, 6))
@@ -104,7 +105,7 @@ class RentCalculatorApp:
                 cursor="hand2",
                 font=link_font,
             )
-            link_label.grid(row=0, column=i, sticky="w", padx=(0, 16))
+            link_label.grid(row=i, column=0, sticky="w", padx=(0, 16), pady=(0, 2))
             link_label.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
 
         result_frame = ttk.LabelFrame(root, text="Résultats", padding=12)
